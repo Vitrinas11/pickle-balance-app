@@ -136,24 +136,23 @@
         import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
         // ====================================================================================
-        // ⚠️ IMPORTANTE: SI VAS A USARLO EN GITHUB, REEMPLAZA ESTO CON TUS CLAVES ⚠️
+        // ⚠️ CONFIGURACIÓN DE FIREBASE (YA REEMPLAZADA CON TUS DATOS) ⚠️
         // ====================================================================================
         
         let firebaseConfig;
         
-        // Comprobamos si estamos en el entorno de prueba de Gemini o en producción
         if (typeof __firebase_config !== 'undefined') {
-            firebaseConfig = JSON.parse(__firebase_config); // Configuración automática de Gemini
+            firebaseConfig = JSON.parse(__firebase_config); 
         } else {
-            // 🛑 PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE CUANDO LO SUBAS A GITHUB 🛑
+            // TUS CLAVES REALES DE PICKLEMONEY
             firebaseConfig = {
- 		apiKey: "AIzaSyDGzs-x7SGQsMpsXVZAps2OudF9cVJ2Jac",
- 		authDomain: "picklemoney.firebaseapp.com",
-		projectId: "picklemoney",
-  		storageBucket: "picklemoney.firebasestorage.app",
-  		messagingSenderId: "772090132847",
-  		appId: "1:772090132847:web:c3e3e51b89802ce803909a",
-  		measurementId: "G-VVD0LQRH7B"
+                apiKey: "AIzaSyDGzs-x7SGQsMpsXVZAps2OudF9cVJ2Jac",
+                authDomain: "picklemoney.firebaseapp.com",
+                projectId: "picklemoney",
+                storageBucket: "picklemoney.firebasestorage.app",
+                messagingSenderId: "772090132847",
+                appId: "1:772090132847:web:c3e3e51b89802ce803909a",
+                measurementId: "G-VVD0LQRH7B"
             };
         }
 
@@ -161,14 +160,11 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
         
-        // Usamos un ID fijo para que tú y tu socio compartan los mismos datos
-        // Puedes cambiar 'mi-negocio-pickles' por una clave secreta si quieres más privacidad
         const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'mi-negocio-pickles'; 
         
         const statusEl = document.getElementById('connection-status');
         let currentUserId = null;
 
-        // AUTH (COMBINED)
         async function initAuth() {
             if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                await signInWithCustomToken(auth, __initial_auth_token);
@@ -189,20 +185,15 @@
             }
         });
 
-        // PATHS (Rutas de la base de datos)
         const TRANSACTIONS_COL = collection(db, 'artifacts', APP_ID, 'public', 'data', 'transactions');
         const GOALS_COL = collection(db, 'artifacts', APP_ID, 'public', 'data', 'goals');
 
-        // LOCAL STATE
         let transactions = [];
         let goals = [];
 
-        // LISTENERS (Escuchar cambios en tiempo real)
         function setupListeners() {
-            // Escuchar Transacciones
             onSnapshot(query(TRANSACTIONS_COL), (snapshot) => {
                 transactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                // Ordenar por fecha (más nuevo primero)
                 transactions.sort((a, b) => b.date - a.date);
                 updateUI();
             }, (error) => {
@@ -210,7 +201,6 @@
                 statusEl.innerText = "Error de sincronización";
             });
 
-            // Escuchar Objetivos
             onSnapshot(query(GOALS_COL), (snapshot) => {
                 goals = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 goals.sort((a, b) => b.date - a.date);
@@ -218,7 +208,6 @@
             });
         }
 
-        // --- UI FUNCTIONS (Misma lógica visual de antes) ---
         window.updateUI = function() {
             let income = 0, expense = 0, totalCOGS = 0;
 
@@ -240,7 +229,6 @@
 
             checkAutoGoals(total);
 
-            // Balance
             const balanceEl = document.getElementById('total-balance');
             balanceEl.innerText = `$${total.toFixed(2)}`;
             balanceEl.className = `text-4xl font-bold tracking-tight ${total >= 0 ? 'text-green-600' : 'text-red-500'}`;
@@ -252,7 +240,6 @@
             profitEl.innerText = `$${netProfit.toFixed(2)}`;
             profitEl.className = `text-xl font-bold ${netProfit >= 0 ? 'text-green-500' : 'text-red-400'}`;
 
-            // List
             const listEl = document.getElementById('transaction-list');
             const emptyMsg = document.getElementById('empty-msg');
             listEl.innerHTML = '';
@@ -385,7 +372,6 @@
             });
         }
 
-        // --- ACTIONS ---
         document.getElementById('transaction-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const descInput = document.getElementById('description');
@@ -429,7 +415,6 @@
         async function removeGoal(id) { await deleteDoc(doc(GOALS_COL, id)); }
         async function editGoal(id, old) { const t = prompt("Editar:", old); if(t) await updateDoc(doc(GOALS_COL, id), { text: t }); }
 
-        // --- UI & CHARTS INIT ---
         const ctxD = document.getElementById('doughnutChart').getContext('2d');
         window.doughnutChart = new Chart(ctxD, { type: 'doughnut', data: { labels: ['Ingresos', 'Gastos'], datasets: [{ data: [0, 0], backgroundColor: ['#16a34a', '#ef4444'], borderWidth: 0, hoverOffset: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } }, cutout: '70%' } });
         const ctxL = document.getElementById('lineChart').getContext('2d');
